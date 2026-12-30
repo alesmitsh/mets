@@ -1,155 +1,67 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16">
 <title>VTB TRADER</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d16;color:#e8eef8;font-family:Arial,sans-serif}
-header{padding:20px;background:#101827;border-bottom:1px solid #263449}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px}
-.logo span{color:#28d99a}
-.sub{font-size:11px;color:#8192a9;margin-top:5px}
-main{padding:15px;max-width:650px;margin:auto}
-.card{background:#111c2c;border:1px solid #23344b;border-radius:14px;padding:16px;margin-bottom:13px}
-.row{display:flex;justify-content:space-between;align-items:center}
-.muted{color:#8192a9;font-size:12px}
-.price{font-size:36px;font-weight:bold;margin:12px 0}
-.green{color:#27d99a}
-.red{color:#ff6478}
-.change{font-size:14px}
-h3{font-size:15px;margin:0 0 15px}
-.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
-button{background:#1b2a40;color:#aabbd0;border:0;border-radius:8px;padding:9px 13px;font-size:12px}
-button.active{background:#176b57;color:white}
-canvas{width:100%;height:230px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#172439;padding:12px;border-radius:9px}
-.stat strong{display:block;margin-top:7px;font-size:16px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td{padding:9px 3px;border-bottom:1px solid #263449}
-td:last-child{text-align:right}
-.buy{color:#27d99a}
-.sell{color:#ff6478}
-.nav{position:sticky;bottom:0;background:#101827;display:flex;justify-content:space-around;padding:13px 3px;border-top:1px solid #263449}
-.nav button{background:none;font-size:11px;padding:8px 5px}
-.notice{text-align:center;color:#71849e;font-size:10px;padding:15px}
-</style>
-</head>
+:root{--bg:#080d16;--panel:#101b2a;--line:#26384d;--txt:#eaf1fa;--muted:#91a3b9;--up:#20c997;--dn:#f06475;--gold:#e7bd62;--blue:#62aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,Arial}
+header{position:sticky;top:0;z-index:3;background:#0b1421;border-bottom:1px solid var(--line);padding:13px 15px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;font-size:19px;letter-spacing:.5px}.muted{color:var(--muted);font-size:12px}.status{font-size:11px;color:var(--up);border:1px solid #246d58;padding:5px 8px;border-radius:20px}
+.price{font-size:28px;font-weight:800;margin-top:7px}.wrap{max-width:1100px;margin:auto;padding:10px}
+.frames{display:flex;gap:6px;overflow:auto;padding:4px 0 10px;scrollbar-width:none}.frames button,select,.action{background:#142338;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:650;white-space:nowrap}.frames button.active{background:#14513f;border-color:#228d69;color:#c5ffea}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.panel{background:#0c1522;border:1px solid var(--line);border-radius:12px;overflow:hidden}.legend{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}.legend b{color:var(--txt)}
+canvas{width:100%;display:block}#chart{height:390px}#lower{height:150px}.sub{padding:8px 10px;color:var(--muted);font-size:12px}
+.info{margin-top:10px;padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.55}.info b{color:var(--txt)}.row{display:flex;justify-content:space-between;gap:8px}
+footer{text-align:center;padding:14px;color:#72849b;font-size:11px}
+</style></head>
 <body>
-<header>
- <div class="logo">VTB <span>TRADER</span></div>
- <div class="sub">ПЕРСОНАЛЬНЫЙ ТОРГОВЫЙ ТЕРМИНАЛ</div>
-</header>
-<main>
- <div class="card">
-  <div class="row">
-   <div><b>ВТБ · VTBR</b><div class="muted">Московская биржа · RUB</div></div>
-   <div class="green">● DEMO</div>
-  </div>
-  <div class="price" id="price">50.72 ₽</div>
-  <div class="change green" id="change">+0.34% ▲</div>
-  <div class="muted" style="margin-top:15px">Демонстрационная котировка</div>
- </div>
-
- <div class="card">
-  <div class="row"><h3>ГРАФИК VTBR</h3><span class="muted">Свечи</span></div>
-  <div class="tabs">
-   <button onclick="tf(this,'1М')">1М</button>
-   <button onclick="tf(this,'5М')">5М</button>
-   <button class="active" onclick="tf(this,'15М')">15М</button>
-   <button onclick="tf(this,'1Ч')">1Ч</button>
-   <button onclick="tf(this,'4Ч')">4Ч</button>
-   <button onclick="tf(this,'1Д')">1Д</button>
-  </div>
-  <canvas id="chart"></canvas>
-  <div class="row muted"><span id="period">Таймфрейм: 15М</span><span>VOL · PRICE</span></div>
- </div>
-
- <div class="stats">
-  <div class="stat"><span class="muted">Открытие</span><strong>50.55 ₽</strong></div>
-  <div class="stat"><span class="muted">Максимум</span><strong class="green">51.10 ₽</strong></div>
-  <div class="stat"><span class="muted">Минимум</span><strong class="red">50.20 ₽</strong></div>
-  <div class="stat"><span class="muted">Объём</span><strong>—</strong></div>
- </div>
-
- <div class="card" style="margin-top:13px">
-  <h3>СТАКАН ЗАЯВОК</h3>
-  <table>
-   <tr><td class="muted">Цена продажи</td><td class="muted">Объём</td></tr>
-   <tr><td class="sell">50.80</td><td>12 500</td></tr>
-   <tr><td class="sell">50.78</td><td>8 200</td></tr>
-   <tr><td class="sell">50.75</td><td>5 400</td></tr>
-   <tr><td class="buy">50.72</td><td>7 800</td></tr>
-   <tr><td class="buy">50.70</td><td>11 200</td></tr>
-   <tr><td class="buy">50.68</td><td>9 600</td></tr>
-  </table>
-  <div class="muted" style="margin-top:10px">Демонстрационные заявки</div>
- </div>
-
- <div class="card">
-  <h3>МОЙ ПОРТФЕЛЬ</h3>
-  <div class="stats">
-   <div class="stat"><span class="muted">Акции ВТБ</span><strong>500 шт.</strong></div>
-   <div class="stat"><span class="muted">Средняя цена</span><strong>50.66 ₽</strong></div>
-   <div class="stat"><span class="muted">Стоимость</span><strong>25 360 ₽</strong></div>
-   <div class="stat"><span class="muted">Прибыль</span><strong class="green">+30 ₽</strong></div>
-  </div>
-  <div class="muted" style="margin-top:12px">Тестовые значения портфеля</div>
- </div>
- <div class="notice">VTB TRADER · PERSONAL TERMINAL · DEMO VERSION</div>
-</main>
-<div class="nav">
- <button class="active" onclick="section('Рынок')">📈<br>Рынок</button>
- <button onclick="section('График')">📊<br>График</button>
- <button onclick="section('Стакан')">📚<br>Стакан</button>
- <button onclick="section('Портфель')">💼<br>Портфель</button>
- <button onclick="section('Анализ')">🧠<br>Анализ</button>
+<header><div class="top"><div><div class="brand">VTB TRADER</div><div class="muted">MOEX · TQBR · VTBR</div></div><span class="status" id="status">ПОДКЛЮЧЕНИЕ…</span></div><div class="price" id="price">— ₽</div><div class="muted" id="last">Загрузка котировок MOEX…</div></header>
+<main class="wrap">
+<div class="frames" id="frames"></div>
+<div class="controls">
+<label>Профиль <select id="profile"><option value="visible">Видимая область</option><option value="all">Весь график</option></select></label>
+<label>Осциллятор <select id="osc"><option value="volume">Объём</option><option value="rsi">RSI 14</option><option value="macd">MACD</option><option value="stoch">Stochastic</option></select></label>
+<button class="action" id="refresh">↻ Обновить</button>
 </div>
+<div class="panel">
+<div class="legend"><span>🟢 <b>Рост</b></span><span>🔴 <b>Падение</b></span><span>🟡 POC</span><span>EMA 20 / 50</span><span>BB 20,2</span></div>
+<canvas id="chart" width="1100" height="520"></canvas>
+<div class="sub" id="lowerTitle">Объёмы торгов</div><canvas id="lower" width="1100" height="190"></canvas>
+</div>
+<div class="info" id="stats">Данные загружаются…</div>
+<div class="info"><b>Как пользоваться:</b> выбери нестандартный таймфрейм сверху. Свайп по графику листает историю. Двойное нажатие возвращает к последним свечам.</div>
+</main>
+<footer>VTB TRADER · Аналитический инструмент · Не является торговым поручением</footer>
 <script>
-const canvas=document.getElementById('chart');
-const ctx=canvas.getContext('2d');
-let seed=50.72;
-function draw(){
- const w=canvas.width=canvas.clientWidth*devicePixelRatio;
- const h=canvas.height=230*devicePixelRatio;
- ctx.clearRect(0,0,w,h);
- ctx.strokeStyle='#26364b';
- ctx.lineWidth=1;
- for(let i=1;i<5;i++){
-  let y=h*i/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
- }
- let values=[],v=seed;
- for(let i=0;i<42;i++){
-  let o=v;v+=((Math.random()-.48)*.15);
-  values.push([o,v]); 
- }
- let min=Math.min(...values.flat())-.1;
- let max=Math.max(...values.flat())+.1;
- const Y=p=>h-(p-min)/(max-min)*h;
- const step=w/values.length;
- values.forEach((c,i)=>{
-  let x=i*step+step/2;
-  let up=c[1]>=c[0];
-  ctx.strokeStyle=up?'#26d99a':'#ff6378';
-  ctx.fillStyle=ctx.strokeStyle;
-  ctx.beginPath();ctx.moveTo(x,Y(c[0]));ctx.lineTo(x,Y(c[1]));ctx.stroke();
-  ctx.fillRect(x-step*.28,Math.min(Y(c[0]),Y(c[1])),step*.56,Math.max(3,Math.abs(Y(c[0])-Y(c[1]))));
- });
-}
-function tf(btn,t){
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- document.getElementById('period').textContent='Таймфрейм: '+t;
- draw();
-}
-function section(name){
- alert('Раздел '+name+' · В разработке');
-}
-draw();
-window.addEventListener('resize',draw);
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+const frames=[1,5,10,15,20,25,30,35,40,45,60,120,180,240,300,360,420,480,540,600];
+let tf=15,minuteData=[],candles=[],back=0,shown=75;
+const fmt=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:3});
+function makeFrames(){ $('frames').innerHTML=frames.map(n=>`<button data-t="${n}" class="${n===tf?'active':''}">${n<60?n+' мин':n/60+' ч'}</button>`).join('');$('frames').querySelectorAll('button').forEach(b=>b.onclick=()=>{tf=+b.dataset.t;back=0;makeFrames();aggregate();draw()})}
+function aggregate(){let m=new Map();for(let b of minuteData){let d=new Date(b.t),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),mins=d.getUTCHours()*60+d.getUTCMinutes(),key=day+Math.floor(mins/tf)*tf*60000;let c=m.get(key);if(!c)m.set(key,{t:key,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v});else{c.h=Math.max(c.h,b.h);c.l=Math.min(c.l,b.l);c.c=b.c;c.v+=b.v}}candles=[...m.values()].sort((a,b)=>a.t-b.t)}
+function ema(a,p){let out=[],v=null,k=2/(p+1);a.forEach(x=>{v=v===null?x:v+k*(x-v);out.push(v)});return out}
+function sma(a,p){return a.map((_,i)=>{let q=a.slice(Math.max(0,i-p+1),i+1);return q.reduce((s,x)=>s+x,0)/q.length})}
+function rsi(a){let g=0,l=0,o=[];a.forEach((v,i)=>{if(i){let d=v-a[i-1];g=(g*13+Math.max(0,d))/14;l=(l*13+Math.max(0,-d))/14}o.push(l===0?100:100-100/(1+g/l))});return o}
+function draw(){let c=$('chart'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);x.fillStyle='#0c1522';x.fillRect(0,0,W,H);if(!candles.length){x.fillStyle='white';x.fillText('Нет данных',30,40);return}
+let end=Math.max(0,candles.length-back),start=Math.max(0,end-shown),d=candles.slice(start,end);if(!d.length)return;
+let left=62,right=160,top=20,bottom=H-95,pmin=Math.min(...d.map(z=>z.l)),pmax=Math.max(...d.map(z=>z.h)),pad=(pmax-pmin)*.08||.1,lo=pmin-pad,hi=pmax+pad,px=i=>left+(i+.5)*(W-left-right)/d.length,py=v=>bottom-(v-lo)/(hi-lo)*(bottom-top),cw=Math.max(2,(W-left-right)/d.length*.65);
+x.font='13px system-ui';x.fillStyle='#9aabc0';x.strokeStyle='#203147';
+for(let i=0;i<=5;i++){let yy=top+i*(bottom-top)/5;x.beginPath();x.moveTo(left,yy);x.lineTo(W-right,yy);x.stroke();x.fillText(fmt(hi-i*(hi-lo)/5),5,yy+4)}
+let maxv=Math.max(...d.map(z=>z.v),1);
+d.forEach((b,i)=>{let xx=px(i),up=b.c>=b.o;x.strokeStyle=up?'#20c997':'#f06475';x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(xx,py(b.h));x.lineTo(xx,py(b.l));x.stroke();x.fillRect(xx-cw/2,py(Math.max(b.o,b.c)),cw,Math.max(1,Math.abs(py(b.o)-py(b.c))));x.globalAlpha=.32;x.fillRect(xx-cw/2,H-68-cw,b.v/maxv*55,cw);x.globalAlpha=1});
+let close=d.map(z=>z.c),e20=ema(close,20),e50=ema(close,50),mid=sma(close,20),sd=close.map((v,i)=>{let q=close.slice(Math.max(0,i-19),i+1);return Math.sqrt(q.reduce((s,z)=>s+(z-mid[i])**2,0)/q.length)});
+function line(a,col){x.beginPath();a.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke()}
+line(e20,'#e7bd62');line(e50,'#62aaff');line(mid.map((v,i)=>v+2*sd[i]),'#8f7bd1');line(mid.map((v,i)=>v-2*sd[i]),'#8f7bd1');
+let profile=$('profile').value==='all'?candles:d,bins=40,vol=Array(bins).fill(0);profile.forEach(b=>{let a=Math.max(0,Math.floor((b.l-lo)/(hi-lo)*bins)),z=Math.min(bins-1,Math.floor((b.h-lo)/(hi-lo)*bins));for(let j=a;j<=z;j++)vol[j]+=b.v/Math.max(1,z-a+1)});let vmax=Math.max(...vol,1),poc=vol.indexOf(vmax);vol.forEach((v,i)=>{let yy=bottom-(i+1)*(bottom-top)/bins;x.fillStyle=i===poc?'#e7bd62':v>vmax*.65?'#397f9c':'#25445e';x.fillRect(W-right+5,yy,v/vmax*(right-20),Math.max(2,(bottom-top)/bins-1))});let pp=lo+(poc+.5)*(hi-lo)/bins;x.strokeStyle='#e7bd62';x.setLineDash([5,4]);x.beginPath();x.moveTo(left,py(pp));x.lineTo(W-5,py(pp));x.stroke();x.setLineDash([]);x.fillStyle='#e7bd62';x.fillText('POC '+fmt(pp),W-right+5,Math.max(14,py(pp)-5));
+let last=candles[candles.length-1];$('price').textContent=fmt(last.c)+' ₽';$('last').textContent=new Date(last.t).toLocaleString('ru-RU')+' · таймфрейм '+tf+' мин · объём '+Math.round(last.v).toLocaleString('ru-RU');$('stats').innerHTML=`<div class="row"><span>Свечей загружено</span><b>${candles.length}</b></div><div class="row"><span>POC профиля</span><b>${fmt(pp)} ₽</b></div><div class="row"><span>Период профиля</span><b>${$('profile').value==='all'?'Весь график':'Видимая область'}</b></div><div class="row"><span>Источник</span><b>MOEX ISS · VTBR</b></div><p>Боковой профиль приблизительный: объём каждой минутной свечи равномерно распределён по её диапазону High–Low. Это не точный профиль по отдельным сделкам.</p>`;
+drawLower(d)}
+function drawLower(d){let c=$('lower'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);x.fillStyle='#0c1522';x.fillRect(0,0,W,H);let mode=$('osc').value,a=d.map(z=>z.c);$('lowerTitle').textContent=mode==='volume'?'Объёмы торгов':mode.toUpperCase();if(mode==='volume'){let mx=Math.max(...d.map(z=>z.v),1);d.forEach((b,i)=>{x.fillStyle=b.c>=b.o?'#20a982':'#bd5365';let w=W/d.length*.7;x.fillRect(i*W/d.length,H-b.v/mx*(H-12),w,b.v/mx*(H-12))});return}
+let vals,second=null,min=0,max=100;if(mode==='rsi')vals=rsi(a);else if(mode==='stoch')vals=d.map((b,i)=>{let q=d.slice(Math.max(0,i-13),i+1),h=Math.max(...q.map(z=>z.h)),l=Math.min(...q.map(z=>z.l));return h===l?50:100*(b.c-l)/(h-l)});else{let m=ema(a,12).map((v,i)=>v-ema(a,26)[i]);vals=m;second=ema(m,9);let z=Math.max(...m.map(Math.abs),...second.map(Math.abs),.01);min=-z;max=z}
+let xx=i=>i/Math.max(1,vals.length-1)*W,yy=v=>H-(v-min)/(max-min||1)*H;x.strokeStyle='#2b3c51';[30,50,70].forEach(v=>{if(mode!=='macd'){x.beginPath();x.moveTo(0,yy(v));x.lineTo(W,yy(v));x.stroke()}});function pl(ar,col){x.beginPath();ar.forEach((v,i)=>i?x.lineTo(xx(i),yy(v)):x.moveTo(xx(i),yy(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke()}pl(vals,'#62aaff');if(second)pl(second,'#e7bd62')}
+async function load(){ $('status').textContent='ЗАГРУЗКА…';try{let now=new Date(),from=new Date(now-45*86400000),url='https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/VTBR/candles.json?from='+from.toISOString().slice(0,10)+'&till='+now.toISOString().slice(0,10)+'&interval=1&iss.meta=off&limit=5000';let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json(),cols=j.candles.columns;minuteData=j.candles.data.map(row=>{let o={};cols.forEach((k,i)=>o[k]=row[i]);return{t:new Date(String(o.begin).replace(' ','T')+'Z').getTime(),o:+o.open,h:+o.high,l:+o.low,c:+o.close,v:+o.volume||0}}).filter(z=>Number.isFinite(z.t)&&Number.isFinite(z.c));aggregate();draw();$('status').textContent='MOEX ПОДКЛЮЧЕНА'}catch(e){$('status').textContent='ОШИБКА';$('stats').textContent='Не удалось загрузить MOEX ISS: '+e.message+'. Проверь соединение и нажми «Обновить».'}}
+$('refresh').onclick=load;$('profile').onchange=draw;$('osc').onchange=draw;let sx=null;$('chart').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});$('chart').addEventListener('touchend',e=>{if(sx!==null){let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35){back=Math.max(0,Math.min(candles.length-shown,back+(dx>0?12:-12)));draw()}sx=null}},{passive:true});$('chart').ondblclick=()=>{back=0;draw()};makeFrames();load();setInterval(load,60000);
+</script></body></html>
