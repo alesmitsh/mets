@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTB TRADER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d16;color:#e8eef8;font-family:Arial,sans-serif}
+header{padding:20px;background:#101827;border-bottom:1px solid #263449}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:#28d99a}
+.sub{font-size:11px;color:#8192a9;margin-top:5px}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:#111c2c;border:1px solid #23344b;border-radius:14px;padding:16px;margin-bottom:13px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.muted{color:#8192a9;font-size:12px}
+.price{font-size:36px;font-weight:bold;margin:12px 0}
+.green{color:#27d99a}
+.red{color:#ff6478}
+.change{font-size:14px}
+h3{font-size:15px;margin:0 0 15px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
+button{background:#1b2a40;color:#aabbd0;border:0;border-radius:8px;padding:9px 13px;font-size:12px}
+button.active{background:#176b57;color:white}
+canvas{width:100%;height:230px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#172439;padding:12px;border-radius:9px}
+.stat strong{display:block;margin-top:7px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{padding:9px 3px;border-bottom:1px solid #263449}
+td:last-child{text-align:right}
+.buy{color:#27d99a}
+.sell{color:#ff6478}
+.nav{position:sticky;bottom:0;background:#101827;display:flex;justify-content:space-around;padding:13px 3px;border-top:1px solid #263449}
+.nav button{background:none;font-size:11px;padding:8px 5px}
+.notice{text-align:center;color:#71849e;font-size:10px;padding:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">VTB <span>TRADER</span></div>
+ <div class="sub">ПЕРСОНАЛЬНЫЙ ТОРГОВЫЙ ТЕРМИНАЛ</div>
+</header>
+<main>
+ <div class="card">
+  <div class="row">
+   <div><b>ВТБ · VTBR</b><div class="muted">Московская биржа · RUB</div></div>
+   <div class="green">● DEMO</div>
+  </div>
+  <div class="price" id="price">50.72 ₽</div>
+  <div class="change green" id="change">+0.34% ▲</div>
+  <div class="muted" style="margin-top:15px">Демонстрационная котировка</div>
+ </div>
+
+ <div class="card">
+  <div class="row"><h3>ГРАФИК VTBR</h3><span class="muted">Свечи</span></div>
+  <div class="tabs">
+   <button onclick="tf(this,'1М')">1М</button>
+   <button onclick="tf(this,'5М')">5М</button>
+   <button class="active" onclick="tf(this,'15М')">15М</button>
+   <button onclick="tf(this,'1Ч')">1Ч</button>
+   <button onclick="tf(this,'4Ч')">4Ч</button>
+   <button onclick="tf(this,'1Д')">1Д</button>
+  </div>
+  <canvas id="chart"></canvas>
+  <div class="row muted"><span id="period">Таймфрейм: 15М</span><span>VOL · PRICE</span></div>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><span class="muted">Открытие</span><strong>50.55 ₽</strong></div>
+  <div class="stat"><span class="muted">Максимум</span><strong class="green">51.10 ₽</strong></div>
+  <div class="stat"><span class="muted">Минимум</span><strong class="red">50.20 ₽</strong></div>
+  <div class="stat"><span class="muted">Объём</span><strong>—</strong></div>
+ </div>
+
+ <div class="card" style="margin-top:13px">
+  <h3>СТАКАН ЗАЯВОК</h3>
+  <table>
+   <tr><td class="muted">Цена продажи</td><td class="muted">Объём</td></tr>
+   <tr><td class="sell">50.80</td><td>12 500</td></tr>
+   <tr><td class="sell">50.78</td><td>8 200</td></tr>
+   <tr><td class="sell">50.75</td><td>5 400</td></tr>
+   <tr><td class="buy">50.72</td><td>7 800</td></tr>
+   <tr><td class="buy">50.70</td><td>11 200</td></tr>
+   <tr><td class="buy">50.68</td><td>9 600</td></tr>
+  </table>
+  <div class="muted" style="margin-top:10px">Демонстрационные заявки</div>
+ </div>
+
+ <div class="card">
+  <h3>МОЙ ПОРТФЕЛЬ</h3>
+  <div class="stats">
+   <div class="stat"><span class="muted">Акции ВТБ</span><strong>500 шт.</strong></div>
+   <div class="stat"><span class="muted">Средняя цена</span><strong>50.66 ₽</strong></div>
+   <div class="stat"><span class="muted">Стоимость</span><strong>25 360 ₽</strong></div>
+   <div class="stat"><span class="muted">Прибыль</span><strong class="green">+30 ₽</strong></div>
+  </div>
+  <div class="muted" style="margin-top:12px">Тестовые значения портфеля</div>
+ </div>
+ <div class="notice">VTB TRADER · PERSONAL TERMINAL · DEMO VERSION</div>
+</main>
+<div class="nav">
+ <button class="active" onclick="section('Рынок')">📈<br>Рынок</button>
+ <button onclick="section('График')">📊<br>График</button>
+ <button onclick="section('Стакан')">📚<br>Стакан</button>
+ <button onclick="section('Портфель')">💼<br>Портфель</button>
+ <button onclick="section('Анализ')">🧠<br>Анализ</button>
+</div>
+<script>
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+let seed=50.72;
+function draw(){
+ const w=canvas.width=canvas.clientWidth*devicePixelRatio;
+ const h=canvas.height=230*devicePixelRatio;
+ ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#26364b';
+ ctx.lineWidth=1;
+ for(let i=1;i<5;i++){
+  let y=h*i/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+ }
+ let values=[],v=seed;
+ for(let i=0;i<42;i++){
+  let o=v;v+=((Math.random()-.48)*.15);
+  values.push([o,v]); 
+ }
+ let min=Math.min(...values.flat())-.1;
+ let max=Math.max(...values.flat())+.1;
+ const Y=p=>h-(p-min)/(max-min)*h;
+ const step=w/values.length;
+ values.forEach((c,i)=>{
+  let x=i*step+step/2;
+  let up=c[1]>=c[0];
+  ctx.strokeStyle=up?'#26d99a':'#ff6378';
+  ctx.fillStyle=ctx.strokeStyle;
+  ctx.beginPath();ctx.moveTo(x,Y(c[0]));ctx.lineTo(x,Y(c[1]));ctx.stroke();
+  ctx.fillRect(x-step*.28,Math.min(Y(c[0]),Y(c[1])),step*.56,Math.max(3,Math.abs(Y(c[0])-Y(c[1]))));
+ });
+}
+function tf(btn,t){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('period').textContent='Таймфрейм: '+t;
+ draw();
+}
+function section(name){
+ alert('Раздел '+name+' · В разработке');
+}
+draw();
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>
